@@ -1,0 +1,47 @@
+/* =========================================================
+   CeramicOS — journey.css
+   The factory-walkthrough layer: station chips, the journey
+   tracker pill, and the section background layer (.fx) with its
+   CSS-only versions for phones, low-end machines and reduced
+   motion. The canvas versions live in js/themefx.js.
+   ========================================================= */
+
+/* ---------- background layer: viewport-sized, follows you through its section ---------- */
+.fx{position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;z-index:0;pointer-events:none;overflow:hidden;opacity:var(--fx-o,.5)}
+.fx canvas{display:block;width:100%;height:100%}
+.sec>*:not(.fx){position:relative;z-index:1}
+[data-fx="problem"]{--fx-o:.5}[data-fx="overview"]{--fx-o:.7}[data-fx="why"]{--fx-o:.8}[data-fx="about"]{--fx-o:.7}[data-fx="orders"]{--fx-o:.8}
+
+/* ---------- CSS-only backgrounds (still pattern when motion is reduced) ---------- */
+.fx-lite[data-fxid="problem"]{background-image:repeating-linear-gradient(100deg,transparent 0 30px,color-mix(in oklch,var(--text) 8%,transparent) 30px 31px),var(--grain);background-size:auto,140px;--fx-o:.32}
+.fx-lite[data-fxid="overview"]{background:radial-gradient(circle,var(--teal-400) 1.6px,transparent 2.3px) 0 0/54px 54px;animation:fx-pan 50s linear infinite}
+.fx-lite[data-fxid="why"]{background:repeating-linear-gradient(90deg,var(--teal-500) 0 14px,transparent 14px 30px);-webkit-mask-image:linear-gradient(0deg,#000 0,transparent 28%);mask-image:linear-gradient(0deg,#000 0,transparent 28%);--fx-o:.5}
+.fx-lite[data-fxid="about"]{background-image:linear-gradient(45deg,var(--teal-500) 25%,transparent 25%,transparent 75%,var(--teal-500) 75%),linear-gradient(45deg,var(--teal-500) 25%,transparent 25%,transparent 75%,var(--teal-500) 75%);background-size:84px 84px;background-position:0 0,42px 42px;--fx-o:.14}
+.fx-lite[data-fxid="orders"]{background:repeating-linear-gradient(90deg,var(--text-2) 0 16px,transparent 16px 34px) 0 88%/100% 3px no-repeat,radial-gradient(60% 40% at 50% 100%,color-mix(in oklch,var(--kiln) 40%,transparent),transparent 70%);animation:fx-belt 3s linear infinite;--fx-o:.7}
+@keyframes fx-pan{to{background-position:540px 270px}}
+@keyframes fx-belt{to{background-position:34px 88%,0 0}}
+
+/* ---------- station chip (injected above each section's eyebrow) ---------- */
+.station{display:flex;width:fit-content;align-items:center;gap:10px;margin:0 0 14px;padding:5px 16px 5px 5px;border-radius:var(--r-pill);border:1px solid var(--line);background:var(--surface);box-shadow:inset 0 1px 0 var(--hi);font-size:.78rem;color:var(--text-2)}
+.station b{padding:4px 12px;border-radius:var(--r-pill);background:var(--glaze);color:#fff;font:600 .7rem var(--font-display);letter-spacing:.08em;text-transform:uppercase}
+.center .station{margin-inline:auto}
+
+/* ---------- journey tracker (bottom-left pill) ---------- */
+.jtrack{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:289;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .35s,transform .45s var(--ease)}
+.jtrack.show{opacity:1;transform:none;pointer-events:auto}
+.jt-btn{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 16px 6px 10px;border-radius:var(--r-pill);text-align:left}
+.jt-tile{--tb:linear-gradient(135deg,#a77b5a,#7a553b);--tr:8px;--ts:1;--ry:-28deg;flex:none;width:30px;height:30px;background:var(--tb);border-radius:var(--tr);transform:perspective(160px) rotateX(24deg) rotateY(var(--ry)) scaleY(var(--ts));box-shadow:0 6px 12px -4px oklch(0 0 0 / .45),inset 0 1px 0 oklch(1 0 0 / .45);transition:border-radius .5s var(--ease),background .5s,transform .25s linear}
+.jt-txt{display:grid;line-height:1.2;min-width:0}
+.jt-txt small{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+.jt-txt b{font:600 .86rem var(--font-display);white-space:nowrap}
+.jt-btn .ic{width:16px;height:16px;transition:transform .3s var(--ease)}
+.jt-btn[aria-expanded="true"] .ic{transform:rotate(180deg)}
+.jt-list{position:absolute;left:0;bottom:calc(100% + 10px);width:min(320px,calc(100vw - 32px));max-height:calc(100svh - 150px);overflow:auto;padding:8px;border-radius:var(--r);box-shadow:var(--shadow-lg),inset 0 1px 0 var(--hi)}
+.jt-list[hidden]{display:none}
+.jt-list a{display:flex;align-items:center;gap:12px;min-height:44px;padding:8px 12px;border-radius:var(--r-sm);font-size:.9rem;transition:background .2s}
+.jt-list a:hover,.jt-list a.on{background:color-mix(in oklch,var(--accent) 14%,transparent)}
+.jt-list a.on{font-weight:600}
+.jt-list i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:700 .72rem var(--font-display);font-style:normal;border:1px solid var(--line);color:var(--accent)}
+.jt-list a.on i{background:var(--accent);color:var(--on-accent);border-color:transparent}
+@media(max-width:520px){.jt-txt small{display:none}.jt-txt b{max-width:26ch;overflow:hidden;text-overflow:ellipsis;font-size:.8rem}}
+@media(max-width:900px){.jtrack{bottom:calc(76px + env(safe-area-inset-bottom))}}

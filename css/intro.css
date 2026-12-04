@@ -1,0 +1,61 @@
+/* =========================================================
+   CeramicOS — intro.css
+   First-load factory preloader. Drawn in inline SVG + CSS.
+   The overlay only exists while <html> has .intro-on.
+   Always dark, regardless of the page theme.
+   ========================================================= */
+.intro{position:fixed;inset:0;z-index:1000;display:none;color:oklch(.93 .01 190);font-family:var(--font-display)}
+html.intro-on .intro{display:block}
+
+/* tile wall: it is both the backdrop and the curtain that flips away at the end */
+.intro-curtain{position:absolute;inset:0;display:grid;grid-template-columns:repeat(var(--cx,8),1fr);grid-template-rows:repeat(var(--cy,5),1fr)}
+.intro-curtain i{display:block;background:oklch(.175 .011 196);box-shadow:inset 0 0 0 1px oklch(.818 .138 183 / .09),inset 0 0 44px oklch(.818 .138 183 / .035);will-change:transform}
+.intro-curtain i:nth-child(5n+2){background:oklch(.2 .016 192)}
+.intro-curtain i:nth-child(7n+3){background:oklch(.19 .02 186)}
+.intro-glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 50% 46%,oklch(.622 .11 182 / .16),transparent 70%)}
+
+.intro-stage{position:absolute;left:50%;top:45%;width:min(94vw,860px);aspect-ratio:16/9;transform:translate(-50%,-50%)}
+.factory{width:100%;height:100%;overflow:visible}
+.f-belt{fill:oklch(.24 .014 196);stroke:oklch(.818 .138 183 / .28);stroke-width:1.5}
+.f-leg{fill:oklch(.24 .014 196)}
+.belt-dash{stroke:oklch(.818 .138 183 / .4);stroke-width:2;stroke-dasharray:10 14;stroke-linecap:round;animation:belt .7s linear infinite}
+@keyframes belt{to{stroke-dashoffset:-24}}
+.f-frame{fill:oklch(.34 .02 192)}
+.f-ram{fill:oklch(.62 .02 190)}
+.f-plate{fill:oklch(.74 .02 190)}
+.f-kiln{fill:oklch(.26 .016 196);stroke:oklch(.818 .138 183 / .18);stroke-width:1.5}
+.f-brick{stroke:oklch(1 0 0 / .06);stroke-width:1.5;fill:none}
+.f-mouth{fill:oklch(.12 .01 196)}
+.f-road{stroke:oklch(1 0 0 / .18);stroke-width:2;stroke-dasharray:18 16}
+.f-box{fill:#c9a273;stroke:#8e6c44;stroke-width:2}
+.f-tape{fill:#ead7ae}
+.f-cab{fill:#e8e0cf}
+.f-glass{fill:#7fb4ad}
+.f-wheel{fill:#0b1212;stroke:#8c9697;stroke-width:3}
+.f-spray{fill:oklch(.818 .138 183)}
+.f-nozzle{fill:oklch(.5 .03 190)}
+.f-dust{fill:oklch(.8 .02 80 / .5)}
+.f-fin{fill:url(#gGlaze)}
+.heat path{fill:none;stroke:oklch(.8 .15 62 / .6);stroke-width:2.2;stroke-linecap:round;transform-box:fill-box;animation:heat 1.2s ease-in infinite}
+.heat path:nth-child(2){animation-delay:.4s}.heat path:nth-child(3){animation-delay:.8s}
+@keyframes heat{0%{transform:translateY(10px);opacity:0}30%{opacity:.9}100%{transform:translateY(-36px);opacity:0}}
+
+.logo-asm{position:absolute;left:50%;top:50%;width:var(--lw);aspect-ratio:512/476;transform:translate(-50%,-50%);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);--lw:clamp(150px,26vw,230px);filter:drop-shadow(0 18px 40px oklch(.622 .11 182 / .35))}
+.logo-asm i{display:block;background:url(../assets/icon.png) no-repeat;background-size:300% 300%;background-position:calc(var(--c) * 50%) calc(var(--r) * 50%);opacity:0;will-change:transform}
+.intro-word{position:absolute;left:0;right:0;top:calc(50% + var(--lw,200px) * .62);text-align:center;font:700 clamp(1.5rem,4vw,2.2rem)/1 var(--font-display);letter-spacing:-.03em;opacity:0}
+.intro-word b{color:oklch(.752 .132 183);font-weight:800}
+
+.intro-hud{position:absolute;left:0;right:0;bottom:max(7vh,28px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.intro-pct{font:700 clamp(2rem,6vw,3.3rem)/1 var(--font-display);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.intro-pct small{font-size:.45em;opacity:.6;margin-left:2px}
+.intro-bar{width:min(260px,62vw);height:3px;border-radius:3px;background:oklch(1 0 0 / .12);overflow:hidden}
+.intro-bar i{display:block;height:100%;background:linear-gradient(90deg,oklch(.818 .138 183),oklch(.537 .098 179));transform:scaleX(0);transform-origin:0 50%}
+.intro-skip{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(16px,env(safe-area-inset-top));min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid oklch(1 0 0 / .22);background:oklch(1 0 0 / .06);color:inherit;font:600 .85rem var(--font-display);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .25s,border-color .25s}
+.intro-skip:hover{background:oklch(1 0 0 / .14);border-color:oklch(.818 .138 183)}
+.intro-skip:focus-visible{outline-color:oklch(.818 .138 183)}
+
+/* reduced motion: only the logo fades in and out */
+.intro-rm .factory,.intro-rm .intro-hud,.intro-rm .intro-skip{display:none}
+.intro-rm .logo-asm i{opacity:1}
+.intro-rm .intro-word{opacity:1}
+@media (max-width:640px){.intro-stage{top:42%}}

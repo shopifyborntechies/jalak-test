@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CeramicOS — Run your entire ceramic business from one place</title>
+<meta name="description" content="CeramicOS is the all-in-one business platform for ceramic and tile manufacturers: orders, production, catalog, logistics, inventory, CRM, accounting and GST.">
+<meta name="theme-color" content="#f5f0e7">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/favicon-180.png">
+<link rel="preload" href="assets/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/icon.png" as="image">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/intro.css">
+<link rel="stylesheet" href="css/sections.css">
+<link rel="stylesheet" href="css/problem.css">
+<link rel="stylesheet" href="css/journey.css">
+<script>
+  // Resolved before first paint (no flash, no layout shift): theme, motion preference, intro, pause.
+  (function(){
+    var d=document.documentElement, t=null, played=false, p=false;
+    try{t=localStorage.getItem('ceramicos-theme');}catch(e){}
+    if(!t){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    d.setAttribute('data-theme',t);
+    var m=document.querySelector('meta[name="theme-color"]'); if(m){m.setAttribute('content',t==='dark'?'#0b1212':'#f5f0e7');}
+    d.classList.add('js');
+    var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(rm){d.classList.add('rm');}
+    try{p=localStorage.getItem('ceramicos-pause')==='1';}catch(e){}
+    if(p){d.classList.add('paused');}
+    try{played=sessionStorage.getItem('co-intro')==='1';}catch(e){}
+    if(!played&&!location.hash&&!/[?&]nointro/.test(location.search)){
+      d.classList.add('intro-on'); if(rm){d.classList.add('intro-rm');}
+      // failsafe: never leave the overlay up if scripts fail to load
+      setTimeout(function(){d.classList.remove("intro-on");},16000);
+    }
+    if(window.CSS&&CSS.supports&&CSS.supports('animation-timeline:scroll()')){d.classList.add('sd');}
+  })();
+</script>
+<!-- Libraries: pinned versions from public CDNs with integrity hashes; js/boot.js falls back to vendor/ if one fails -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" integrity="sha384-B2WBjDzEjJpYvhmi2UyEn7rektqkf5suS6sNoyyrf0EBAwBHdkiXxIlU0V5Ru2ed" crossorigin="anonymous"></script>
+<script defer src="js/boot.js"></script>
+<link rel="preload" href="js/core.js" as="script">
+<link rel="preload" href="js/intro.js" as="script">
+<link rel="preload" href="js/problem.js" as="script">
+</head>
+<body>
+
+<!-- ============ SVG ICON SPRITE ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-orders" viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M7 5.5H5.5v15h13v-15H17"/><path d="M9 12h6M9 16h4"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v5M12 17.5v.5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="i-cancel" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 8 8 8M16 8l-8 8"/></symbol>
+    <symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3z"/><path d="M14 14h3v3h-3zM19 14v1M14 20h3M20 18v3"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+    <symbol id="i-clay" viewBox="0 0 24 24"><path d="M5 9c0-2 3-3.5 7-3.5s7 1.5 7 3.5-3 3.5-7 3.5S5 11 5 9z"/><path d="M5 9v6c0 2 3 3.5 7 3.5s7-1.5 7-3.5V9"/></symbol>
+    <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5.5 9.5A1.5 1.5 0 0 0 5.8 21h12.4a1.5 1.5 0 0 0 1.3-2.5L14 9V3"/><path d="M7.5 15h9"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></symbol>
+    <symbol id="i-supplier" viewBox="0 0 24 24"><path d="M3 21V9l6-4v5l6-4v5l6-3v13z"/><path d="M8 21v-4h3v4"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h3l2.5 11h10L21 7H7"/><circle cx="10" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 2 4 5"/></symbol>
+    <symbol id="i-lead" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-quote" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></symbol>
+    <symbol id="i-convert" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+    <symbol id="i-complaint" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 8.5v3M12 13.5v.3"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/></symbol>
+    <symbol id="i-invoice" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 9 12 4l9 5zM5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+    <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h2M12 12h2M8 16h2M12 16h2"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v6c0 4.5 3.2 7.8 7.5 9 4.3-1.2 7.5-4.5 7.5-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="i-tile" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/></symbol>
+    <symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.5"/><path d="m4 4 16 16"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5-5 4 3 3-3 4 4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></symbol>
+    <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M4 20l1.2-4A8 8 0 1 1 8 18.8z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 .8c-1-.4-2-1.400-2.400-2.400l.8-1-1-2z"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M4 10h16M4 15h16M10 4v16"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+  </defs>
+</svg>
+
+<!-- ============ FACTORY INTRO (first visit per session) ============ -->
+<div class="intro" id="intro" role="status" aria-label="Loading CeramicOS">
+  <div class="intro-curtain" id="introCurtain" aria-hidden="true"></div>
+  <div class="intro-glow" aria-hidden="true"></div>
+  <div class="intro-stage" aria-hidden="true">
+    <svg class="factory" viewBox="0 0 800 450" focusable="false">
+      <defs>
+        <linearGradient id="gClay" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c58f68"/><stop offset="1" stop-color="#8d5d43"/></linearGradient>
+        <linearGradient id="gGlaze" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fe0cc"/><stop offset=".6" stop-color="#00806f"/><stop offset="1" stop-color="#05403a"/></linearGradient>
+        <radialGradient id="gKiln" cx=".5" cy=".8" r=".75"><stop offset="0" stop-color="#ffd98a"/><stop offset=".4" stop-color="#ff8a3d"/><stop offset="1" stop-color="#d0663f" stop-opacity="0"/></radialGradient>
+        <clipPath id="cpGlaze"><rect id="glazeClip" x="110" y="278" width="0" height="40"/></clipPath>
+      </defs>
+      <!-- belt -->
+      <rect class="f-leg" x="96" y="334" width="9" height="24" rx="3"/><rect class="f-leg" x="696" y="334" width="9" height="24" rx="3"/>
+      <rect class="f-belt" x="20" y="318" width="760" height="16" rx="8"/>
+      <line class="belt-dash" x1="34" y1="326" x2="766" y2="326"/>
+      <!-- press -->
+      <g class="press-frame"><rect class="f-frame" x="96" y="40" width="10" height="238" rx="3"/><rect class="f-frame" x="254" y="40" width="10" height="238" rx="3"/><rect class="f-frame" x="90" y="24" width="180" height="24" rx="6"/></g>
+      <g id="press"><rect class="f-ram" x="173" y="48" width="14" height="108"/><rect class="f-plate" x="140" y="156" width="80" height="16" rx="4"/></g>
+      <!-- kiln -->
+      <g id="kiln">
+        <rect class="f-kiln" x="470" y="150" width="30" height="52" rx="4"/>
+        <rect class="f-kiln" x="330" y="196" width="170" height="122" rx="14"/>
+        <path class="f-brick" d="M336 226h158M336 256h158M336 286h158M382 196v30M436 226v30M392 256v30M446 286v32"/>
+        <path class="f-mouth" d="M358 318V262a57 57 0 0 1 114 0V318z"/>
+        <path id="kilnGlow" d="M358 318V262a57 57 0 0 1 114 0V318z" fill="url(#gKiln)" opacity="0"/>
+        <g class="heat" id="heat" opacity="0"><path d="M478 140c-7-10 7-18 0-28s7-18 0-28"/><path d="M485 140c-7-10 7-18 0-28s7-18 0-28"/><path d="M492 140c-7-10 7-18 0-28s7-18 0-28"/></g>
+      </g>
+      <!-- slab, then tile -->
+      <g id="slab">
+        <rect id="slabBody" x="110" y="278" width="140" height="40" rx="6" fill="url(#gClay)"/>
+        <g id="tilePat" opacity="0" fill="none" stroke="#5e3a28" stroke-opacity=".55" stroke-width="2"><path d="M180 285v26M124 298h112"/><rect x="118" y="284" width="124" height="28" rx="3"/></g>
+        <rect id="glazeLayer" x="110" y="278" width="140" height="40" rx="6" fill="url(#gGlaze)" clip-path="url(#cpGlaze)"/>
+        <rect id="slabShine" x="116" y="281" width="128" height="6" rx="3" fill="#fff" opacity="0"/>
+      </g>
+      <g id="dust"><circle class="f-dust" cx="104" cy="314" r="6"/><circle class="f-dust" cx="256" cy="314" r="6"/><circle class="f-dust" cx="96" cy="306" r="4"/><circle class="f-dust" cx="264" cy="306" r="4"/></g>
+      <g id="nozzle"><rect class="f-nozzle" x="-11" y="96" width="22" height="30" rx="5"/><path class="f-nozzle" d="M-7 126h14l-4 11h-6z"/>
+        <g id="spray"><circle class="f-spray sp" cx="-6" cy="140" r="2.6"/><circle class="f-spray sp" cx="-2" cy="140" r="2.2"/><circle class="f-spray sp" cx="2" cy="140" r="2.6"/><circle class="f-spray sp" cx="6" cy="140" r="2.2"/><circle class="f-spray sp" cx="-4" cy="140" r="2"/><circle class="f-spray sp" cx="0" cy="140" r="2.8"/><circle class="f-spray sp" cx="4" cy="140" r="2"/><circle class="f-spray sp" cx="8" cy="140" r="2.4"/></g>
+      </g>
+      <!-- finished tiles + boxes -->
+      <g id="boxes">
+        <g class="bx"><rect class="f-box" x="560" y="268" width="72" height="50" rx="4"/><rect class="f-tape" x="588" y="268" width="16" height="50"/></g>
+        <g class="bx"><rect class="f-box" x="644" y="268" width="72" height="50" rx="4"/><rect class="f-tape" x="672" y="268" width="16" height="50"/></g>
+        <g class="bx"><rect class="f-box" x="602" y="216" width="72" height="50" rx="4"/><rect class="f-tape" x="630" y="216" width="16" height="50"/></g>
+      </g>
+      <g id="fin"><rect class="f-fin" x="-28" y="-5" width="56" height="10" rx="3"/><rect class="f-fin" x="-28" y="-5" width="56" height="10" rx="3"/><rect class="f-fin" x="-28" y="-5" width="56" height="10" rx="3"/></g>
+      <!-- road + truck -->
+      <line class="f-road" x1="0" y1="402" x2="800" y2="402"/>
+      <g id="introTruck"><rect fill="url(#gGlaze)" x="0" y="338" width="96" height="50" rx="6"/><path class="f-cab" d="M98 354h24l16 18v16H98z"/><rect class="f-glass" x="106" y="359" width="15" height="11" rx="2"/>
+        <circle class="f-wheel" cx="24" cy="390" r="11"/><circle class="f-wheel" cx="64" cy="390" r="11"/><circle class="f-wheel" cx="122" cy="390" r="11"/></g>
+    </svg>
+    <div class="logo-asm" id="logoAsm"></div>
+    <p class="intro-word" id="introWord">Ceramic<b>OS</b></p>
+  </div>
+  <div class="intro-hud" aria-hidden="true">
+    <div class="intro-pct"><span id="introPct">0</span><small>%</small></div>
+    <div class="intro-bar"><i id="introBar"></i></div>
+  </div>
+  <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
+</div>
+
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span><span class="cursor-label"></span></div>
+
+<!-- ============ NAVBAR ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner glass">
+    <a class="brand" href="#top" aria-label="CeramicOS home">
+      <img src="assets/icon.png" width="36" height="34" alt="CeramicOS logo">
+      <span class="brand-word">Ceramic<b>OS</b></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#overview" data-nav="overview">Platform</a>
+      <a href="#why" data-nav="why">Why</a>
+      <a href="#about" data-nav="about">About us</a>
+      <div class="dd" id="modulesDD">
+        <button class="dd-btn" type="button" aria-expanded="false" aria-controls="modulesMenu" data-nav="modules">Modules
+          <svg class="ic ic-sm"><use href="#i-chev"/></svg></button>
+        <div class="dd-menu glass" id="modulesMenu" role="menu">
+          <a role="menuitem" href="#orders" data-nav="orders"><svg class="ic"><use href="#i-orders"/></svg><span><b>Orders &amp; Production</b><small>Create, track, pipeline</small></span></a>
+          <a role="menuitem" href="#catalog" data-nav="catalog"><svg class="ic"><use href="#i-tile"/></svg><span><b>Catalog &amp; Designs</b><small>Sizes, shades, stock</small></span></a>
+          <a role="menuitem" href="#dashboard" data-nav="dashboard"><svg class="ic"><use href="#i-chart"/></svg><span><b>Owner Dashboard</b><small>Analytics &amp; activity log</small></span></a>
+          <a role="menuitem" href="#team" data-nav="team"><svg class="ic"><use href="#i-shield"/></svg><span><b>Team &amp; Security</b><small>Roles and access</small></span></a>
+          <a role="menuitem" href="#accounting" data-nav="accounting"><svg class="ic"><use href="#i-invoice"/></svg><span><b>Accounting &amp; GST</b><small>Invoices, ledger, reports</small></span></a>
+          <a role="menuitem" href="#crm" data-nav="crm"><svg class="ic"><use href="#i-users"/></svg><span><b>CRM &amp; Sales</b><small>Leads, quotes, follow-ups</small></span></a>
+          <a role="menuitem" href="#mobile" data-nav="mobile"><svg class="ic"><use href="#i-phone"/></svg><span><b>Mobile &amp; Drivers</b><small>Phone-first, no app</small></span></a>
+          <a role="menuitem" href="#inventory" data-nav="inventory"><svg class="ic"><use href="#i-clay"/></svg><span><b>Inventory &amp; Procurement</b><small>Raw material, suppliers</small></span></a>
+          <a role="menuitem" href="#logistics" data-nav="logistics"><svg class="ic"><use href="#i-truck"/></svg><span><b>Logistics &amp; Shipments</b><small>Loading, trips, QR</small></span></a>
+        </div>
+      </div>
+      <a href="#how" data-nav="how">How it works</a>
+      <a href="#faq" data-nav="faq">FAQ</a>
+      <a href="#contact" data-nav="contact">Contact us</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between dark and light mode">
+        <svg class="ic theme-sun"><use href="#i-sun"/></svg><svg class="ic theme-moon"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn" id="pauseBtn" type="button" aria-pressed="false" aria-label="Pause animations">
+        <svg class="ic ic-pause"><use href="#i-pause"/></svg><svg class="ic ic-play"><use href="#i-play"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm nav-cta" href="#contact" data-cta="nav-book-demo">Book a demo</a>
+      <button class="icon-btn nav-burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+        <svg class="ic"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<aside class="drawer" id="drawer" aria-label="Mobile menu" hidden>
+  <div class="drawer-inner glass">
+    <a href="#overview">Platform</a>
+    <a href="#why">Why CeramicOS</a>
+    <a href="#about">About us</a>
+    <p class="drawer-label">Modules</p>
+    <div class="drawer-grid">
+      <a href="#orders">Orders &amp; Production</a>
+      <a href="#catalog">Catalog &amp; Designs</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#team">Team &amp; Security</a>
+      <a href="#accounting">Accounting &amp; GST</a>
+      <a href="#crm">CRM &amp; Sales</a>
+      <a href="#mobile">Mobile &amp; Drivers</a>
+      <a href="#inventory">Inventory</a>
+      <a href="#logistics">Logistics</a>
+    </div>
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact us</a>
+    <a class="btn btn-primary" href="#contact" data-cta="drawer-start-free">Start free</a>
+  </div>
+</aside>
+
+<a class="fab btn btn-terra" href="#contact" id="fab" data-magnetic data-cta="fab-book-demo">
+  <svg class="ic"><use href="#i-quote"/></svg> Book a demo
+</a>
+
+<main id="main">
+
+<!-- ============ 1. HERO ============ -->
+<section class="hero" id="top" data-section="top">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="mesh"></div>
+    <div class="grid-pattern"></div>
+    <div class="kiln-glow"></div>
+    <div class="embers"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- 3D scene (Three.js) is attached to this canvas on capable desktops; everyone else gets the CSS 3D tiles below -->
+  <canvas class="hero-gl" id="heroGL" aria-hidden="true" data-cursor="Drag"></canvas>
+  <div class="hero-tiles" id="heroTiles" aria-hidden="true">
+    <div class="htile t1" data-depth="0.9"><span class="glare"></span></div>
+    <div class="htile t2" data-depth="0.5"><span class="glare"></span></div>
+    <div class="htile t3" data-depth="1.3"><span class="glare"></span></div>
+    <div class="htile t4" data-depth="0.7"><span class="glare"></span></div>
+    <div class="htile t5" data-depth="1.1"><span class="glare"></span></div>
+    <div class="htile t6" data-depth="0.4"><span class="glare"></span></div>
+    <div class="htile t7" data-depth="1.5"><span class="glare"></span></div>
+    <div class="htile t8" data-depth="0.8"><span class="glare"></span></div>
+  </div>
+
+  <div class="container hero-content">
+    <p class="eyebrow" data-hero-fade>For ceramic &amp; tile manufacturers</p>
+    <h1 class="hero-title" id="heroTitle" aria-label="Run your entire ceramic business from one place.">
+      <span class="ln" aria-hidden="true"><i>Run your entire</i></span>
+      <span class="ln" aria-hidden="true"><i class="grad">ceramic business</i></span>
+      <span class="ln" aria-hidden="true"><i>from one place.</i></span>
+    </h1>
+    <p class="hero-sub" data-hero-fade>From orders to factory floor, to truck, to invoice — every step in one calm, simple system.</p>
+    <div class="hero-cta" data-hero-fade>
+      <a class="btn btn-primary btn-lg" href="#contact" data-magnetic data-cta="hero-start-free">Start free <svg class="ic"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-ghost btn-lg" href="#overview" data-magnetic data-cta="hero-how-it-works"><svg class="ic"><use href="#i-tile"/></svg> Watch how it works</a>
+    </div>
+    <ul class="hero-trust" data-hero-fade>
+      <li><svg class="ic ic-sm"><use href="#i-check"/></svg> No app install for drivers</li>
+      <li><svg class="ic ic-sm"><use href="#i-check"/></svg> GST-ready invoices</li>
+      <li><svg class="ic ic-sm"><use href="#i-check"/></svg> Set up in a day</li>
+    </ul>
+  </div>
+  <a class="scroll-hint" href="#problem" aria-label="Scroll to next section"><span></span></a>
+</section>
+
+<!-- ============ 2. PROBLEM ============ -->
+<section class="sec problem" id="problem" data-section="problem" data-station="1" data-station-name="Raw materials &amp; ball mill" data-fx="problem">
+  <div class="container sec-head center">
+    <p class="eyebrow">The problem</p>
+    <h2>Today your factory runs on scraps.</h2>
+    <p class="lead">Excel sheets, WhatsApp groups, paper slips. Things get lost, trucks go late, and the shelf never matches the system. Fourteen everyday problems go into the mill. Scroll to watch each one come out clean.</p>
+  </div>
+  <div class="problem-stage" id="problemStage">
+    <div class="raw-drop" id="rawDrop" aria-hidden="true"></div>
+    <div class="container">
+      <div class="drum" id="drum">
+        <div class="drum-in" id="drumIn">
+        <div class="face-c live" style="--i:0;--n:4" data-cluster="0">
+          <header class="cl-head"><span class="cl-n">1 / 5</span><h3>Paper and phone chaos</h3><p>Pen, paper, WhatsApp and phone calls run the day.</p></header>
+          <div class="pitems">
+          <a class="pitem" data-art="pen" href="#orders">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-orders"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Manual Pen-Paper Record</h4>
+            <div class="pi-text"><p class="pi-bad">Slips get lost, smudged or misread.</p><p class="pi-fix"><b>Fixed:</b> Every order typed once, saved and searchable. <span class="pi-go">Orders &amp; Production <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="chat" href="#logistics">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-truck"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Dependency on WhatsApp &amp; Phone Calls</h4>
+            <div class="pi-text"><p class="pi-bad">Status lives in chats and calls.</p><p class="pi-fix"><b>Fixed:</b> Shipment status updates by itself. Drivers just open a link. <span class="pi-go">Logistics <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="pile" href="#orders">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-layers"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Unorganized Business Operations</h4>
+            <div class="pi-text"><p class="pi-bad">Work drifts around with no clear owner or order.</p><p class="pi-fix"><b>Fixed:</b> One pipeline with a name on every step. <span class="pi-go">Orders &amp; Production <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="folder" href="#dashboard">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-log"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>No Past Data &amp; Records</h4>
+            <div class="pi-text"><p class="pi-bad">Last year’s numbers are simply gone.</p><p class="pi-fix"><b>Fixed:</b> Every action is logged. Reports are one click away. <span class="pi-go">Owner Dashboard <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          </div>
+        </div>
+        <div class="face-c" style="--i:1;--n:2" data-cluster="1">
+          <header class="cl-head"><span class="cl-n">2 / 5</span><h3>Teams</h3><p>People and departments that cannot see each other.</p></header>
+          <div class="pitems">
+          <a class="pitem" data-art="gap" href="#mobile">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-phone"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Communication Gaps Between Teams</h4>
+            <div class="pi-text"><p class="pi-bad">Sales, store and floor miss each other’s updates.</p><p class="pi-fix"><b>Fixed:</b> Everyone sees the same live status on their phone. <span class="pi-go">Mobile &amp; Drivers <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="islands" href="#overview">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-link"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Disconnected Departments &amp; Workflows</h4>
+            <div class="pi-text"><p class="pi-bad">Every department keeps its own sheet.</p><p class="pi-fix"><b>Fixed:</b> Nine modules working as one connected system. <span class="pi-go">Platform overview <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          </div>
+        </div>
+        <div class="face-c" style="--i:2;--n:4" data-cluster="2">
+          <header class="cl-head"><span class="cl-n">3 / 5</span><h3>Factory floor</h3><p>Material, output and losses nobody can measure.</p></header>
+          <div class="pitems">
+          <a class="pitem" data-art="gauges" href="#inventory">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-clay"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Mismatch Between Raw Material Consumption &amp; Production</h4>
+            <div class="pi-text"><p class="pi-bad">Material used and tiles made never match.</p><p class="pi-fix"><b>Fixed:</b> Glaze and clay used are deducted at each order step. <span class="pi-go">Inventory &amp; Procurement <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="tank" href="#inventory">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-bell"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Raw Material Consumption Tracking</h4>
+            <div class="pi-text"><p class="pi-bad">Stock drains away and nobody notices.</p><p class="pi-fix"><b>Fixed:</b> Low-stock alerts at the reorder level you choose. <span class="pi-go">Inventory &amp; Procurement <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="belt" href="#orders">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-orders"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Production Tracking</h4>
+            <div class="pi-text"><p class="pi-bad">Counts skip, so real output is a guess.</p><p class="pi-fix"><b>Fixed:</b> Tiles are counted at every step of the pipeline. <span class="pi-go">Orders &amp; Production <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="crack" href="#orders">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-undo"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Difficulty monitoring breakage, rejection and production losses</h4>
+            <div class="pi-text"><p class="pi-bad">Breakage is found late, if at all.</p><p class="pi-fix"><b>Fixed:</b> Damage is logged by step. Undo is one tap. <span class="pi-go">Orders &amp; Production <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          </div>
+        </div>
+        <div class="face-c" style="--i:3;--n:2" data-cluster="3">
+          <header class="cl-head"><span class="cl-n">4 / 5</span><h3>Money and stock</h3><p>Numbers that disagree with each other.</p></header>
+          <div class="pitems">
+          <a class="pitem" data-art="money" href="#accounting">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-invoice"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Financial Tracking &amp; Cost Management Challenges</h4>
+            <div class="pi-text"><p class="pi-bad">Totals that never add up.</p><p class="pi-fix"><b>Fixed:</b> Each invoice creates its ledger entries automatically. <span class="pi-go">Accounting &amp; GST <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="counters" href="#catalog">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-tile"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Inventory Mismatch (Actual vs Recorded Stock)</h4>
+            <div class="pi-text"><p class="pi-bad">The system says one number, the shelf another.</p><p class="pi-fix"><b>Fixed:</b> Stock updates with every order and delivery. <span class="pi-go">Catalog &amp; Designs <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          </div>
+        </div>
+        <div class="face-c" style="--i:4;--n:2" data-cluster="4">
+          <header class="cl-head"><span class="cl-n">5 / 5</span><h3>Sales and dispatch</h3><p>Orders, stock and trucks out of step.</p></header>
+          <div class="pitems">
+          <a class="pitem" data-art="gate" href="#logistics">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-truck"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Delays and confusion between sales, inventory and dispatch</h4>
+            <div class="pi-text"><p class="pi-bad">The truck waits while people chase answers.</p><p class="pi-fix"><b>Fixed:</b> When picking ends, the shipment status updates itself. <span class="pi-go">Logistics <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          <a class="pitem" data-art="cards" href="#crm">
+            <div class="pi-art" aria-hidden="true"><div class="chaos"></div><div class="fixed"><span class="fx-ic"><svg class="ic"><use href="#i-users"/></svg></span><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span></div></div>
+            <h4>Scattered customer records, follow-ups and order history</h4>
+            <div class="pi-text"><p class="pi-bad">Contacts, notes and history live in different places.</p><p class="pi-fix"><b>Fixed:</b> One record per customer, with full order history. <span class="pi-go">CRM &amp; Sales <svg class="ic ic-xs"><use href="#i-arrow"/></svg></span></p></div>
+          </a>
+          </div>
+        </div>
+        </div>
+      </div>
+      <ol class="drum-nav" id="drumNav" aria-hidden="true"><li><i></i><span>Paper and phone chaos</span></li><li><i></i><span>Teams</span></li><li><i></i><span>Factory floor</span></li><li><i></i><span>Money and stock</span></li><li><i></i><span>Sales and dispatch</span></li></ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. PLATFORM OVERVIEW ============ -->
+<section class="sec overview" id="overview" data-section="overview" data-station="2" data-station-name="Spray drying" data-fx="overview">
+  <div class="container sec-head center">
+    <p class="eyebrow">Platform overview</p>
+    <h2>One platform. Every part of your factory.</h2>
+    <p class="lead">CeramicOS sits in the middle. Each module connects to the others, so data is entered once and used everywhere. Hover a module — click to jump to it.</p>
+  </div>
+  <div class="orbit-wrap">
+    <div class="spray" id="sprayTower" aria-hidden="true"><span class="spray-noz"></span></div>
+    <div class="orbit" id="orbit">
+      <svg class="orbit-lines" id="orbitLines" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <div class="orbit-ring" id="orbitRing"></div>
+      <div class="orbit-core" id="orbitCore"><img src="assets/icon.png" width="64" height="60" alt="" loading="lazy"><b>CeramicOS</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. WHY CERAMICOS ============ -->
+<section class="sec why" id="why" data-section="why" data-station="3" data-station-name="Pressing" data-fx="why">
+  <div class="container sec-head center">
+    <p class="eyebrow">Why CeramicOS</p>
+    <h2>Fewer mistakes. Faster dispatch. One truth.</h2>
+    <p class="lead">Factories that move off paper and spreadsheets feel the difference in the first month.</p>
+  </div>
+  <div class="container press-zone" id="pressZone">
+    <div class="press-plate" id="pressPlate" aria-hidden="true"><span class="rod"></span><span class="rod"></span><span class="slab"></span></div>
+    <div class="stat-grid" id="statGrid">
+      <article class="stat" data-hue="0"  data-press-card><span class="powder" aria-hidden="true"></span>
+        <div class="roll" data-roll="68" aria-label="68 percent"></div><span class="unit">%</span>
+        <h3>Fewer order mistakes</h3><p>Boxes, tiles and addresses are entered once and checked everywhere.</p>
+      </article>
+      <article class="stat" data-hue="1"  data-press-card><span class="powder" aria-hidden="true"></span>
+        <div class="roll" data-roll="24" data-decimal="1" aria-label="2.4 times"></div><span class="unit">×</span>
+        <h3>Faster dispatch</h3><p>Picking finishes → shipment status updates itself. No phone calls.</p>
+      </article>
+      <article class="stat" data-hue="2"  data-press-card><span class="powder" aria-hidden="true"></span>
+        <div class="roll" data-roll="100" aria-label="100 percent"></div><span class="unit">%</span>
+        <h3>Live stock view</h3><p>Raw material and finished tiles update with every order and delivery.</p>
+      </article>
+      <article class="stat" data-hue="3"  data-press-card><span class="powder" aria-hidden="true"></span>
+        <div class="roll" data-roll="1" aria-label="1"></div><span class="unit">place</span>
+        <h3>One source of truth</h3><p>Sales, factory, store, drivers and accounts all see the same numbers.</p>
+      </article>
+    </div>
+    <p class="illus-note">Illustrative examples of what teams aim for. These are not measured customer results.</p>
+  </div>
+  <div class="marquee" id="marquee" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack">
+      <span>Orders</span><span>Production</span><span>Catalog</span><span>Shipments</span><span>Live stock</span><span>Purchase orders</span><span>Leads</span><span>Quotes</span><span>GST</span><span>Ledger</span><span>Reports</span><span>Roles</span><span>Driver link</span><span>QR codes</span>
+      <span>Orders</span><span>Production</span><span>Catalog</span><span>Shipments</span><span>Live stock</span><span>Purchase orders</span><span>Leads</span><span>Quotes</span><span>GST</span><span>Ledger</span><span>Reports</span><span>Roles</span><span>Driver link</span><span>QR codes</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ABOUT ============ -->
+<section class="sec about" id="about" data-section="about" data-station="4" data-station-name="Drying" data-fx="about">
+  <div class="container about-grid">
+    <div class="about-copy">
+      <p class="eyebrow">About us</p>
+      <h2>Built on the factory floor, <span class="grad-text">not in a boardroom.</span></h2>
+      <svg class="heat-lines" viewBox="0 0 120 200" preserveAspectRatio="none" aria-hidden="true"><path d="M20 200c-8-20 8-40 0-60s8-40 0-60 8-40 0-60"/><path d="M45 200c-8-20 8-40 0-60s8-40 0-60 8-40 0-60"/><path d="M70 200c-8-20 8-40 0-60s8-40 0-60 8-40 0-60"/><path d="M95 200c-8-20 8-40 0-60s8-40 0-60 8-40 0-60"/></svg>
+      <p class="fill-text" id="fillText">We started CeramicOS after watching ceramic factories lose orders to torn paper slips and late WhatsApp replies. Tile makers do not need a heavy ERP full of jargon. They need a clear system that the cutting team, the store, the driver and the accountant can all use on day one. So we built one — in plain language, phone-friendly, and made around kilns, glazes, boxes and trucks.</p>
+      <div class="about-facts">
+        <div><b>9</b><span>connected modules</span></div>
+        <div><b>0</b><span>apps for drivers to install</span></div>
+        <div><b>1 day</b><span>typical setup time</span></div>
+      </div>
+    </div>
+    <div class="about-values">
+      <div class="curtain-card"><span class="curtain"></span><svg class="ic"><use href="#i-tile"/></svg><h3>Made for ceramics</h3><p>Designs, shades, batches, boxes and kilns are built in — not bolted on.</p></div>
+      <div class="curtain-card"><span class="curtain"></span><svg class="ic"><use href="#i-users"/></svg><h3>Plain language</h3><p>No jargon. If a supervisor cannot learn it in ten minutes, we redesign it.</p></div>
+      <div class="curtain-card"><span class="curtain"></span><svg class="ic"><use href="#i-shield"/></svg><h3>Your data is yours</h3><p>Role-based access, private customer details, and export whenever you like.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. ORDERS & PRODUCTION ============ -->
+<section class="sec module orders" id="orders" data-section="orders" data-station="5" data-station-name="Press line &amp; glazing" data-fx="orders">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-orders"/></svg> Orders &amp; Production</p>
+      <h2>Every order, from first call to last box.</h2>
+      <p class="lead">Create an order in a minute, then watch it move through cutting, glazing, kiln and packing with a name on every step.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat">
+        <li><svg class="ic"><use href="#i-orders"/></svg><span><b>Quick order form</b> with customer, address, date and priority</span></li>
+        <li><svg class="ic"><use href="#i-box"/></svg><span><b>Tiles and boxes both editable</b> — type one, the other updates</span></li>
+        <li><svg class="ic"><use href="#i-edit"/></svg><span><b>Edit on every order card</b> without opening a new page</span></li>
+        <li><svg class="ic"><use href="#i-alert"/></svg><span><b>Urgent orders</b> float to the top and glow</span></li>
+        <li><svg class="ic"><use href="#i-undo"/></svg><span><b>Damage and undo</b> — mark breakage, reverse a slip in one tap</span></li>
+        <li><svg class="ic"><use href="#i-search"/></svg><span><b>Search and cancel rules</b> — find any order; cancels follow your rules</span></li>
+      </ul>
+
+      <div class="mock order-mock" id="orderMock">
+        <div class="mock-head"><span class="mono">CO-2417</span><span class="chip chip-terra">Urgent</span><span class="mock-search"><svg class="ic ic-sm"><use href="#i-search"/></svg>Search orders…</span></div>
+        <div class="mock-row"><label>Customer</label><b>Sharma Tiles &amp; Sanitary</b></div>
+        <div class="mock-row"><label>Address</label><span>Plot 14, Morbi Highway, Gujarat 363641</span></div>
+        <div class="mock-row"><label>Due date</label><span>12 Dec 2026</span></div>
+        <div class="mock-row"><label>Design</label><span>Calacatta Gold · 600×1200 mm · Shade A</span></div>
+        <div class="qty">
+          <label class="qty-field">Boxes <small>(priority)</small>
+            <input id="boxesInput" type="number" min="0" value="225" inputmode="numeric"></label>
+          <span class="qty-eq">=</span>
+          <label class="qty-field">Tiles <small>(auto)</small>
+            <input id="tilesInput" type="number" min="0" value="1800" inputmode="numeric"></label>
+        </div>
+        <p class="qty-note" id="qtyNote">1 box = 8 tiles · try typing in either box</p>
+        <div class="mock-foot">
+          <span class="chip"><svg class="ic ic-xs"><use href="#i-undo"/></svg> 2 boxes damaged · Undo</span>
+          <button class="btn btn-ghost btn-xs" type="button"><svg class="ic ic-xs"><use href="#i-edit"/></svg> Edit</button>
+        </div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> when you edit boxes, tiles are recalculated. Boxes always win if both are changed.</span></p>
+  </div>
+
+  <!-- Pinned horizontal pipeline -->
+  <div class="pipe" id="pipe">
+    <div class="pipe-pin" id="pipePin">
+      <div class="container pipe-top">
+        <div>
+          <p class="eyebrow">Production pipeline</p>
+          <h3 class="pipe-title">Order CO-2417 · <span id="pipeStepName">Order received</span></h3>
+        </div>
+        <div class="pipe-progress" role="progressbar" aria-label="Order progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="pipeProgressAria">
+          <div class="pipe-bar"><span id="pipeBar"></span></div>
+          <b id="pipePct">0%</b>
+        </div>
+      </div>
+      <div class="pipe-viewport">
+        <div class="pipe-track" id="pipeTrack">
+          <div class="belt" aria-hidden="true"></div>
+          <div class="glaze-fall" id="glazeFall" aria-hidden="true"></div>
+          <div class="rail" aria-hidden="true"><span class="rail-fill" id="railFill"></span></div>
+          <div class="token" id="token" aria-hidden="true"><svg class="ic"><use href="#i-orders"/></svg><span>CO-2417</span></div>
+
+          <article class="step flip" tabindex="0"><div class="flip-in">
+            <div class="face front"><span class="num">01</span><svg class="ic"><use href="#i-orders"/></svg><h4>Order received</h4><p class="who">Meera · Sales office</p><div class="mini"><span style="--w:100%"></span></div><small>1,800 tiles booked</small></div>
+            <div class="face back"><h4>Order received</h4><p>Order checked, stock reserved, due date confirmed.</p><ul><li>Calacatta Gold — 1,200</li><li>Carrara Mist — 600</li></ul><p class="who">Done by Meera &amp; Priya</p></div></div></article>
+          <article class="step flip" tabindex="0"><div class="flip-in">
+            <div class="face front"><span class="num">02</span><svg class="ic"><use href="#i-layers"/></svg><h4>Cutting</h4><p class="who">Ramesh · Cutting bay</p><div class="mini"><span style="--w:100%"></span></div><small>1,800 / 1,800 tiles</small></div>
+            <div class="face back"><h4>Cutting</h4><p>Slabs cut to 600×1200 mm. Offcuts logged.</p><ul><li>Calacatta Gold — 1,200 / 1,200</li><li>Carrara Mist — 600 / 600</li></ul><p class="who">Team: Ramesh, Gopal</p></div></div></article>
+          <article class="step flip" tabindex="0"><div class="flip-in">
+            <div class="face front"><span class="num">03</span><svg class="ic"><use href="#i-flask"/></svg><h4>Glazing</h4><p class="who">Imran · Glaze line 2</p><div class="mini"><span style="--w:100%"></span></div><small>1,800 / 1,800 tiles</small></div>
+            <div class="face back"><h4>Glazing</h4><p>Glaze batch GL-88 applied, kg used auto-deducted.</p><ul><li>Glaze base: 42 kg</li><li>Gold pigment: 1.8 kg</li></ul><p class="who">Team: Imran, Salim</p></div></div></article>
+          <article class="step flip" tabindex="0"><div class="flip-in">
+            <div class="face front"><span class="num">04</span><svg class="ic"><use href="#i-flame"/></svg><h4>Kiln firing</h4><p class="who">Suresh · Kiln 1</p><div class="mini"><span style="--w:72%"></span></div><small>1,296 / 1,800 tiles</small></div>
+            <div class="face back"><h4>Kiln firing</h4><p>Kiln 1 at 1,180 °C. Second load goes in at 4 pm.</p><ul><li>Calacatta Gold — 896 / 1,200</li><li>Carrara Mist — 400 / 600</li></ul><p class="who">Team: Suresh, Kamal</p></div></div></article>
+          <article class="step flip" tabindex="0"><div class="flip-in">
+            <div class="face front"><span class="num">05</span><svg class="ic"><use href="#i-search"/></svg><h4>Sorting &amp; QC</h4><p class="who">Anita · Quality desk</p><div class="mini"><span style="--w:40%"></span></div><small>720 / 1,800 tiles</small></div>
+            <div class="face back"><h4>Sorting &amp; QC</h4><p>Tiles graded by shade. Cracked pieces go to damage log.</p><ul><li>Shade A — 700</li><li>Damaged — 20</li></ul><p class="who">Team: Anita, Rekha</p></div></div></article>
+          <article class="step flip" tabindex="0"><div class="flip-in">
+            <div class="face front"><span class="num">06</span><svg class="ic"><use href="#i-box"/></svg><h4>Packing</h4><p class="who">Dinesh · Packing hall</p><div class="mini"><span style="--w:15%"></span></div><small>34 / 225 boxes</small></div>
+            <div class="face back"><h4>Packing</h4><p>8 tiles to a box, label printed with QR.</p><ul><li>34 boxes packed</li><li>191 boxes waiting</li></ul><p class="who">Team: Dinesh, 3 helpers</p></div></div></article>
+          <article class="step flip" tabindex="0"><div class="flip-in">
+            <div class="face front"><span class="num">07</span><svg class="ic"><use href="#i-truck"/></svg><h4>Order picking and loading</h4><p class="who">Yard team · Bay 3</p><div class="mini"><span style="--w:0%"></span></div><small>0 / 225 boxes</small></div>
+            <div class="face back"><h4>Picking &amp; loading</h4><p>When picking finishes, the shipment status updates by itself.</p><ul><li>Truck GJ-03-AX-4821</li><li>Driver link ready</li></ul><p class="who">Team: Yard crew</p></div></div></article>
+        </div>
+      </div>
+      <p class="pipe-hint">Hover or tap a step to flip it. <span class="hide-sm">Keep scrolling — the order moves along.</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. CATALOG & DESIGNS ============ -->
+<section class="sec module catalog" id="catalog" data-section="catalog" data-station="6" data-station-name="Digital printing">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-tile"/></svg> Catalog &amp; Designs</p>
+      <h2>Your whole collection, always up to date.</h2>
+      <p class="lead">Every design with its size, shade, batch, photos and live stock — so sales never sells what is not there.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat">
+        <li><svg class="ic"><use href="#i-tile"/></svg><span><b>Designs with size and shade</b> — 600×1200, 800×800 and more</span></li>
+        <li><svg class="ic"><use href="#i-layers"/></svg><span><b>Batch tracking</b> so shade differences never surprise a customer</span></li>
+        <li><svg class="ic"><use href="#i-image"/></svg><span><b>Photos per design</b> from any phone</span></li>
+        <li><svg class="ic"><use href="#i-box"/></svg><span><b>Stock per design</b> in boxes and tiles</span></li>
+        <li><svg class="ic"><use href="#i-users"/></svg><span><b>Customer records</b> with full order history</span></li>
+        <li><svg class="ic"><use href="#i-eyeoff"/></svg><span><b>Private customer details</b> hidden from people who do not need them</span></li>
+      </ul>
+      <div class="mock catalog-meta">
+        <div class="mock-head"><span class="mono">Design · Calacatta Gold</span><span class="chip chip-teal">In stock</span></div>
+        <div class="mock-row"><label>Size</label><span>600 × 1200 mm</span></div>
+        <div class="mock-row"><label>Shade</label><span>A · Warm white</span></div>
+        <div class="mock-row"><label>Batch</label><span>B-2611-04 (fired 18 Nov)</span></div>
+        <div class="mock-row"><label>Stock</label><b>1,420 boxes · 11,360 tiles</b></div>
+        <div class="mock-row"><label>Customer</label><span>Sharma Tiles <em class="blur-text">+91 98•••• 4821</em> <svg class="ic ic-xs"><use href="#i-eyeoff"/></svg></span></div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> customer phone numbers and addresses are only shown to roles you allow.</span></p>
+  </div>
+
+  <div class="container">
+    <div class="swatch-grid" id="swatchGrid">
+      <button class="swatch s-calacatta" type="button" data-size="600×1200 mm" data-shade="A · Warm white" data-stock="1,420 boxes" aria-label="Calacatta Gold, 600 by 1200 millimetres, shade A, 1,420 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Calacatta Gold</span><span class="sw-info"><b>600×1200 mm</b><i>Shade A · Warm white</i><i>1,420 boxes</i></span></button>
+      <button class="swatch s-carrara" type="button" data-size="600×600 mm" data-shade="B · Cool grey" data-stock="860 boxes" aria-label="Carrara Mist, 600 by 600 millimetres, shade B, 860 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Carrara Mist</span><span class="sw-info"><b>600×600 mm</b><i>Shade B · Cool grey</i><i>860 boxes</i></span></button>
+      <button class="swatch s-nero" type="button" data-size="800×800 mm" data-shade="C · Deep charcoal" data-stock="540 boxes" aria-label="Slate Nero, 800 by 800 millimetres, shade C, 540 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Slate Nero</span><span class="sw-info"><b>800×800 mm</b><i>Shade C · Deep charcoal</i><i>540 boxes</i></span></button>
+      <button class="swatch s-terra" type="button" data-size="300×300 mm" data-shade="D · Terracotta" data-stock="2,100 boxes" aria-label="Terra Matt, 300 by 300 millimetres, shade D, 2100 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Terra Matt</span><span class="sw-info"><b>300×300 mm</b><i>Shade D · Terracotta</i><i>2,100 boxes</i></span></button>
+      <button class="swatch s-ocean" type="button" data-size="300×600 mm" data-shade="E · Ocean teal" data-stock="310 boxes" aria-label="Ocean Glaze, 300 by 600 millimetres, shade E, 310 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Ocean Glaze</span><span class="sw-info"><b>300×600 mm</b><i>Shade E · Ocean teal</i><i>310 boxes</i></span></button>
+      <button class="swatch s-sahara" type="button" data-size="600×1200 mm" data-shade="F · Sand" data-stock="975 boxes" aria-label="Sahara Sand, 600 by 1200 millimetres, shade F, 975 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Sahara Sand</span><span class="sw-info"><b>600×1200 mm</b><i>Shade F · Sand</i><i>975 boxes</i></span></button>
+      <button class="swatch s-onyx" type="button" data-size="600×600 mm" data-shade="G · Smoke" data-stock="1,180 boxes" aria-label="Onyx Smoke, 600 by 600 millimetres, shade G, 1180 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Onyx Smoke</span><span class="sw-info"><b>600×600 mm</b><i>Shade G · Smoke</i><i>1,180 boxes</i></span></button>
+      <button class="swatch s-statuario" type="button" data-size="800×800 mm" data-shade="A · Pure white" data-stock="720 boxes" aria-label="Statuario White, 800 by 800 millimetres, shade A, 720 boxes in stock"><span class="sw-face"></span><span class="sw-shine"></span><span class="sw-name">Statuario White</span><span class="sw-info"><b>800×800 mm</b><i>Shade A · Pure white</i><i>720 boxes</i></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 11. DASHBOARD ============ -->
+<section class="sec module dashboard" id="dashboard" data-section="dashboard" data-station="7" data-station-name="Kiln firing">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-chart"/></svg> Owner Dashboard, Analytics &amp; Reports</p>
+      <h2>See your whole business in ten seconds.</h2>
+      <p class="lead">Open the app in the morning and know exactly what needs your attention — without asking anyone.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat">
+        <li><svg class="ic"><use href="#i-alert"/></svg><span><b>“Needs attention” list</b> — late orders, low stock, unpaid bills</span></li>
+        <li><svg class="ic"><use href="#i-orders"/></svg><span><b>Orders overview</b> by stage and priority</span></li>
+        <li><svg class="ic"><use href="#i-chart"/></svg><span><b>Sales, production, stock and money charts</b></span></li>
+        <li><svg class="ic"><use href="#i-log"/></svg><span><b>Activity log</b> — who did what, and when</span></li>
+        <li><svg class="ic"><use href="#i-report"/></svg><span><b>Run and export reports</b> to PDF or CSV</span></li>
+        <li><svg class="ic"><use href="#i-bell"/></svg><span><b>Notifications</b> for what matters most</span></li>
+      </ul>
+      <div class="note-col">
+        <div class="widget attention glow">
+          <h4><svg class="ic ic-sm"><use href="#i-alert"/></svg> Needs attention</h4>
+          <ul>
+            <li><i class="dotc terra"></i>3 urgent orders due within 2 days</li>
+            <li><i class="dotc terra"></i>Cobalt pigment below reorder level</li>
+            <li><i class="dotc teal"></i>₹ 4.2 L invoices overdue &gt; 15 days</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> the dashboard shows only what each person is allowed to see.</span></p>
+
+    <div class="dash" id="dash">
+      <div class="widget glow w-line">
+        <h4>Sales · last 7 months <small>₹ lakh</small></h4>
+        <div class="chart-wrap" id="lineWrap">
+          <svg viewBox="0 0 400 180" class="chart" id="lineChart" role="img" aria-label="Sales rising from 18 lakh in May to 41 lakh in November">
+            <g class="gridl"><path d="M30 30H390M30 70H390M30 110H390M30 150H390"/></g>
+            <path id="lineArea" class="area" d="M30 140 L90 120 L150 128 L210 90 L270 70 L330 52 L390 28 V150 H30z"/>
+            <path id="linePath" class="line" d="M30 140 L90 120 L150 128 L210 90 L270 70 L330 52 L390 28" pathLength="100"/>
+            <g id="linePts"></g>
+            <line id="cross" class="cross" x1="0" x2="0" y1="20" y2="150"/>
+            <g class="axis"><text x="30" y="170">May</text><text x="90" y="170">Jun</text><text x="150" y="170">Jul</text><text x="210" y="170">Aug</text><text x="270" y="170">Sep</text><text x="330" y="170">Oct</text><text x="385" y="170" text-anchor="end">Nov</text></g>
+          </svg>
+          <span class="tip" id="lineTip" role="tooltip"></span>
+        </div>
+      </div>
+      <div class="widget glow w-bars">
+        <h4>Tiles produced · this week</h4>
+        <div class="bars" id="bars">
+          <div class="bar" style="--h:62%" data-v="3,100"><i></i><span>Mon</span></div>
+          <div class="bar" style="--h:74%" data-v="3,700"><i></i><span>Tue</span></div>
+          <div class="bar" style="--h:58%" data-v="2,900"><i></i><span>Wed</span></div>
+          <div class="bar" style="--h:88%" data-v="4,400"><i></i><span>Thu</span></div>
+          <div class="bar" style="--h:80%" data-v="4,000"><i></i><span>Fri</span></div>
+          <div class="bar" style="--h:46%" data-v="2,300"><i></i><span>Sat</span></div>
+        </div>
+      </div>
+      <div class="widget glow w-donut">
+        <h4>Stock mix</h4>
+        <svg viewBox="0 0 120 120" class="donut" role="img" aria-label="Stock mix: 45 percent 600 by 1200, 30 percent 600 by 600, 25 percent 800 by 800">
+          <circle class="d-bg" cx="60" cy="60" r="40"/>
+          <circle class="d1" cx="60" cy="60" r="40" pathLength="100"/>
+          <circle class="d2" cx="60" cy="60" r="40" pathLength="100"/>
+          <circle class="d3" cx="60" cy="60" r="40" pathLength="100"/>
+        </svg>
+        <ul class="legend"><li><i class="l1"></i>600×1200 · 45%</li><li><i class="l2"></i>600×600 · 30%</li><li><i class="l3"></i>800×800 · 25%</li></ul>
+      </div>
+      <div class="widget glow w-log">
+        <h4>Activity log</h4>
+        <ul class="log">
+          <li><b>Imran</b> finished glazing on CO-2417 <time>2 min ago</time></li>
+          <li><b>Meera</b> created quote Q-318 <time>14 min ago</time></li>
+          <li><b>Driver Raju</b> marked SH-0924 delivered <time>1 h ago</time></li>
+          <li><b>Anita</b> logged 20 damaged tiles <time>2 h ago</time></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12. TEAM ============ -->
+<section class="sec module team" id="team" data-section="team" data-station="8" data-station-name="Sizing &amp; rectifying">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-shield"/></svg> Team, Roles &amp; Security</p>
+      <h2>Everyone sees what they need. Nothing more.</h2>
+      <p class="lead">Give each person access only to the areas they work in, and keep customer details private.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat">
+        <li><svg class="ic"><use href="#i-users"/></svg><span><b>Add, edit or remove</b> team members any time</span></li>
+        <li><svg class="ic"><use href="#i-lock"/></svg><span><b>Access areas per person</b> — orders, stock, money…</span></li>
+        <li><svg class="ic"><use href="#i-eyeoff"/></svg><span><b>Customer privacy</b> — hide phones and addresses</span></li>
+        <li><svg class="ic"><use href="#i-settings"/></svg><span><b>Company and profile settings</b>, password change, themes, notifications</span></li>
+        <li><svg class="ic"><use href="#i-layers"/></svg><span><b>Multi-company</b> platform admin for groups</span></li>
+        <li><svg class="ic"><use href="#i-complaint"/></svg><span><b>Support</b> that answers in plain language</span></li>
+      </ul>
+      <div class="avatar-circle" id="avatarCircle">
+        <div class="ac-center"><svg class="ic"><use href="#i-shield"/></svg><b>Your team</b></div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> removing a person cuts their access instantly, but keeps their past work in the log.</span></p>
+
+    <div class="matrix-wrap">
+      <table class="matrix" id="matrix">
+        <caption class="sr-only">Permission matrix showing which role can open which area</caption>
+        <thead><tr><th scope="col">Role</th><th scope="col">Orders</th><th scope="col">Stock</th><th scope="col">Shipments</th><th scope="col">Accounts</th><th scope="col">Customer phone</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Owner</th><td data-on="1"></td><td data-on="1"></td><td data-on="1"></td><td data-on="1"></td><td data-on="1"></td></tr>
+          <tr><th scope="row">Sales manager</th><td data-on="1"></td><td data-on="0"></td><td data-on="1"></td><td data-on="0"></td><td data-on="1"></td></tr>
+          <tr><th scope="row">Store keeper</th><td data-on="1"></td><td data-on="1"></td><td data-on="1"></td><td data-on="0"></td><td data-on="0"></td></tr>
+          <tr><th scope="row">Accountant</th><td data-on="0"></td><td data-on="0"></td><td data-on="0"></td><td data-on="1"></td><td data-on="0"></td></tr>
+          <tr><th scope="row">Driver</th><td data-on="0"></td><td data-on="0"></td><td data-on="1"></td><td data-on="0"></td><td data-on="0"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 10. ACCOUNTING ============ -->
+<section class="sec module accounting" id="accounting" data-section="accounting" data-station="9" data-station-name="Quality inspection">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-invoice"/></svg> Accounting &amp; GST</p>
+      <h2>Invoices out, books in order, GST on time.</h2>
+      <p class="lead">Billing and accounts live right beside your orders, so nothing is typed twice and month-end is no longer a headache.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat feat-3">
+        <li><svg class="ic"><use href="#i-invoice"/></svg><span><b>Invoices with PDF</b>, credit and debit notes, receipts</span></li>
+        <li><svg class="ic"><use href="#i-cart"/></svg><span><b>Purchase bills</b>, supplier payments and expenses</span></li>
+        <li><svg class="ic"><use href="#i-bank"/></svg><span><b>Bank accounts</b> and easy reconciliation</span></li>
+        <li><svg class="ic"><use href="#i-percent"/></svg><span><b>GST view</b> that is ready for filing</span></li>
+        <li><svg class="ic"><use href="#i-book"/></svg><span><b>Ledger, journal</b> and chart of accounts</span></li>
+        <li><svg class="ic"><use href="#i-calc"/></svg><span><b>Costing, assets</b>, opening balances, month-end close and financial reports</span></li>
+      </ul>
+
+      <div class="invoice-wrap" id="invoiceWrap">
+        <div class="invoice mock" id="invoice">
+          <div class="inv-head"><div><b>TAX INVOICE</b><small>INV-2026-0418 · 24 Nov 2026</small></div><div class="stamp" id="stamp" aria-hidden="true">PAID</div></div>
+          <p class="inv-to">Bill to: <b>Sharma Tiles &amp; Sanitary</b>, Morbi</p>
+          <ul class="inv-lines" id="invLines">
+            <li tabindex="0" data-ledger="Dr Sharma Tiles ₹ 1,20,000 · Cr Sales — Tiles ₹ 1,20,000"><span>Calacatta Gold 600×1200 · 120 boxes</span><b>₹ 1,20,000</b></li>
+            <li tabindex="0" data-ledger="Dr Sharma Tiles ₹ 45,000 · Cr Sales — Tiles ₹ 45,000"><span>Carrara Mist 600×600 · 60 boxes</span><b>₹ 45,000</b></li>
+            <li tabindex="0" data-ledger="Dr Sharma Tiles ₹ 6,500 · Cr Freight income ₹ 6,500"><span>Freight to Morbi</span><b>₹ 6,500</b></li>
+            <li tabindex="0" data-ledger="Dr Sharma Tiles ₹ 30,870 · Cr GST Output 18% ₹ 30,870"><span>GST 18%</span><b>₹ 30,870</b></li>
+          </ul>
+          <div class="inv-total"><span>Total</span><b id="invTotal" data-to="202370">₹ 0</b></div>
+          <span class="ledger-tip" id="ledgerTip" role="tooltip"></span>
+        </div>
+        <div class="gst mock">
+          <h4>GST breakdown</h4>
+          <svg viewBox="0 0 120 120" class="pie" role="img" aria-label="GST split: CGST 9 percent, SGST 9 percent">
+            <circle class="pie-bg" cx="60" cy="60" r="40"/>
+            <circle class="pie-a" id="pieA" cx="60" cy="60" r="40" pathLength="100"/>
+            <circle class="pie-b" id="pieB" cx="60" cy="60" r="40" pathLength="100"/>
+          </svg>
+          <ul class="legend"><li><i class="a"></i>CGST 9% · ₹ 15,435</li><li><i class="b"></i>SGST 9% · ₹ 15,435</li></ul>
+        </div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> every invoice automatically creates its ledger entries. Hover a line to see which.</span></p>
+  </div>
+</section>
+
+<!-- ============ 9. CRM ============ -->
+<section class="sec module crm" id="crm" data-section="crm" data-station="10" data-station-name="Grading &amp; sorting">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-users"/></svg> CRM &amp; Sales</p>
+      <h2>Turn every enquiry into an order.</h2>
+      <p class="lead">Keep every lead, quote and complaint in one place, and never forget a follow-up call again.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat">
+        <li><svg class="ic"><use href="#i-lead"/></svg><span><b>Leads</b> — add one by one or import a list</span></li>
+        <li><svg class="ic"><use href="#i-layers"/></svg><span><b>Stage board</b> — New, Contacted, Quote, Won</span></li>
+        <li><svg class="ic"><use href="#i-clock"/></svg><span><b>Follow-ups</b> with reminders for the right person</span></li>
+        <li><svg class="ic"><use href="#i-quote"/></svg><span><b>Quotes</b> — create, revise, send, then convert to an order</span></li>
+        <li><svg class="ic"><use href="#i-complaint"/></svg><span><b>Complaints log</b> with owner and status</span></li>
+        <li><svg class="ic"><use href="#i-report"/></svg><span><b>CRM reports</b> — win rate, pipeline value, response time</span></li>
+      </ul>
+      <div class="mock crm-note">
+        <div class="mock-head"><span class="mono">This week</span><span class="chip chip-teal">Win rate 38%</span></div>
+        <div class="mock-row"><label>Open leads</label><b>46</b></div>
+        <div class="mock-row"><label>Pipeline value</label><b>₹ 42.8 L</b></div>
+        <div class="mock-row"><label>Follow-ups due</label><b>9 today</b></div>
+        <div class="mock-row"><label>Open complaints</label><b>3</b></div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> when a quote is accepted, one click creates the order with all items filled in.</span></p>
+  </div>
+
+  <div class="container">
+    <div class="kanban" id="kanban">
+      <div class="col" data-col="0"><h4 class="col-h"><span class="dot"></span>New <em>3</em></h4>
+        <div class="lead-card"><b>Gupta Interiors</b><small>₹ 3.2 L · Pune</small></div>
+        <div class="lead-card"><b>Sai Builders</b><small>₹ 8.5 L · Nashik</small></div></div>
+      <div class="col" data-col="1"><h4 class="col-h"><span class="dot"></span>Contacted <em>2</em></h4>
+        <div class="lead-card"><b>Aditi Homes</b><small>₹ 5.1 L · Surat</small></div></div>
+      <div class="col" data-col="2"><h4 class="col-h"><span class="dot"></span>Quote <em>2</em></h4>
+        <div class="lead-card"><b>Mehta Bathware</b><small>₹ 2.4 L · Rajkot</small></div></div>
+      <div class="col" data-col="3"><h4 class="col-h"><span class="dot"></span>Won <em>4</em></h4>
+        <div class="lead-card"><b>Verma &amp; Sons</b><small>₹ 6.9 L · Delhi</small></div></div>
+      <div class="lead-card hero-lead" id="heroLead"><b>Shree Developers</b><small>₹ 12.0 L · Next follow-up: Fri 4 pm</small></div>
+      <div class="burst" id="burst" aria-hidden="true"><span>Convert to order</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 13. MOBILE ============ -->
+<section class="sec module mobile" id="mobile" data-section="mobile" data-station="11" data-station-name="Packaging &amp; labels">
+  <div class="mobile-stage" id="mobileStage">
+    <div class="container mobile-grid">
+      <div class="mobile-copy">
+        <header class="mod-head left">
+          <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-phone"/></svg> Mobile &amp; Drivers</p>
+          <h2>Works great on the phone in your pocket.</h2>
+          <p class="lead">Your supervisors, store keepers and drivers are not at a desk. CeramicOS is built for thumbs first.</p>
+        </header>
+        <ul class="feat">
+          <li><svg class="ic"><use href="#i-phone"/></svg><span><b>Mobile-friendly forms</b> that fit any screen</span></li>
+          <li><svg class="ic"><use href="#i-link"/></svg><span><b>One-tap driver link</b> — no app, no password</span></li>
+          <li><svg class="ic"><use href="#i-qr"/></svg><span><b>QR scanning</b> to confirm loads and deliveries</span></li>
+          <li><svg class="ic"><use href="#i-check"/></svg><span><b>Dialogs that never go blank</b> — always something to read</span></li>
+        </ul>
+        <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> works on slow factory Wi-Fi and cheap Android phones.</span></p>
+        <ol class="screen-dots" id="screenDots" aria-hidden="true"><li class="on">Driver link</li><li>QR scan</li><li>New order</li><li>Delivered</li></ol>
+      </div>
+      <div class="phone-wrap" id="phoneWrap">
+        <div class="phone" id="phone">
+          <div class="phone-notch"></div>
+          <div class="screens" id="screens">
+            <div class="screen on" data-i="0">
+              <div class="s-head">CeramicOS Driver</div>
+              <div class="s-card"><small>Trip SH-0931</small><b>Morbi → Mumbai</b><div class="mini"><span style="--w:35%"></span></div></div>
+              <button class="s-btn hot" type="button" tabindex="-1">Start trip</button>
+              <div class="s-card"><small>Load</small><b>225 boxes · 6.4 tonnes</b></div>
+              <div class="s-card"><small>Customer</small><b>Sharma Tiles</b></div>
+            </div>
+            <div class="screen" data-i="1">
+              <div class="s-head">Scan box label</div>
+              <div class="s-scan"><span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span><span class="scan-line"></span><svg class="ic"><use href="#i-qr"/></svg></div>
+              <div class="s-card hot"><small>Matched</small><b>Box 142 of 225 ✓</b></div>
+            </div>
+            <div class="screen" data-i="2">
+              <div class="s-head">New order</div>
+              <div class="s-field"><small>Customer</small><b>Aditi Homes</b></div>
+              <div class="s-field"><small>Design</small><b>Carrara Mist 600×600</b></div>
+              <div class="s-field hot"><small>Boxes</small><b>120</b></div>
+              <button class="s-btn" type="button" tabindex="-1">Save order</button>
+            </div>
+            <div class="screen" data-i="3">
+              <div class="s-head">Delivered</div>
+              <div class="s-done"><svg class="ic"><use href="#i-check"/></svg></div>
+              <div class="s-card hot"><small>Proof saved</small><b>Signed · 10:42 am</b></div>
+              <div class="s-card"><small>Invoice</small><b>INV-2026-0418 sent</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. INVENTORY ============ -->
+<section class="sec module inventory" id="inventory" data-section="inventory" data-station="12" data-station-name="Warehouse">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-clay"/></svg> Inventory &amp; Procurement</p>
+      <h2>Never run out of clay on a Monday morning.</h2>
+      <p class="lead">Track every kilogram of raw material, get warned before it runs low, and order from suppliers in one click.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat">
+        <li><svg class="ic"><use href="#i-clay"/></svg><span><b>Raw materials</b> — clay, glaze, pigments, packaging</span></li>
+        <li><svg class="ic"><use href="#i-upload"/></svg><span><b>Stock update and CSV import</b> — bring your old sheet in seconds</span></li>
+        <li><svg class="ic"><use href="#i-bell"/></svg><span><b>Low-stock alerts</b> at the reorder level you choose</span></li>
+        <li><svg class="ic"><use href="#i-supplier"/></svg><span><b>Suppliers</b> with prices and contact details</span></li>
+        <li><svg class="ic"><use href="#i-cart"/></svg><span><b>Purchase orders</b> — “Mark arrived” adds the stock for you</span></li>
+        <li><svg class="ic"><use href="#i-box"/></svg><span><b>Finished-tiles stock view</b> by design, size and shade</span></li>
+      </ul>
+      <div class="mock tank-mock" id="tankMock">
+        <div class="mock-head"><span class="mono">Raw material levels</span><span class="chip chip-terra alert-chip" id="alertChip">Low stock · Cobalt pigment</span></div>
+        <div class="tanks">
+          <button class="tank" type="button" data-level="82" data-kg="1240" data-reorder="400" data-supplier="Kutch Clay Co." aria-label="Clay, 1240 kilograms"><span class="tank-glass"><span class="liquid"><svg class="wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 V20 H0z"/></svg></span><span class="tank-tip">Reorder at <b data-k="reorder">400</b> kg<br>Supplier: <b data-k="supplier">Kutch Clay Co.</b></span></span><span class="tank-name">Clay</span><span class="tank-kg"><b class="count" data-to="1240">0</b> kg</span></button>
+          <button class="tank" type="button" data-level="58" data-kg="310" data-reorder="150" data-supplier="GlazeWorks Ltd." aria-label="Glaze base, 310 kilograms"><span class="tank-glass"><span class="liquid"><svg class="wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 V20 H0z"/></svg></span><span class="tank-tip">Reorder at <b>150</b> kg<br>Supplier: <b>GlazeWorks Ltd.</b></span></span><span class="tank-name">Glaze base</span><span class="tank-kg"><b class="count" data-to="310">0</b> kg</span></button>
+          <button class="tank tank-low" id="lowTank" type="button" data-level="42" data-kg="18" data-reorder="25" data-supplier="Colorix Pigments" aria-label="Cobalt pigment, low stock"><span class="tank-glass"><span class="liquid"><svg class="wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 V20 H0z"/></svg></span><span class="tank-tip">Reorder at <b>25</b> kg<br>Supplier: <b>Colorix Pigments</b></span></span><span class="tank-name">Cobalt pigment</span><span class="tank-kg"><b class="count" data-to="18" id="lowCount">0</b> kg</span></button>
+          <button class="tank" type="button" data-level="70" data-kg="860" data-reorder="300" data-supplier="Aravalli Silica" aria-label="Silica sand, 860 kilograms"><span class="tank-glass"><span class="liquid"><svg class="wave" viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q25 0 50 10 T100 10 T150 10 T200 10 V20 H0z"/></svg></span><span class="tank-tip">Reorder at <b>300</b> kg<br>Supplier: <b>Aravalli Silica</b></span></span><span class="tank-name">Silica sand</span><span class="tank-kg"><b class="count" data-to="860">0</b> kg</span></button>
+        </div>
+        <div class="po">
+          <div><b>PO-1188</b> · Colorix Pigments · 50 kg cobalt</div>
+          <button class="btn btn-primary btn-xs" type="button" id="markArrived">Mark arrived</button>
+        </div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> glaze and clay used in production are deducted automatically from the order’s steps.</span></p>
+  </div>
+</section>
+
+<!-- ============ 7. LOGISTICS ============ -->
+<section class="sec module logistics" id="logistics" data-section="logistics" data-station="13" data-station-name="Delivery">
+  <div class="container">
+    <header class="mod-head">
+      <p class="eyebrow"><svg class="ic ic-sm"><use href="#i-truck"/></svg> Logistics &amp; Shipments</p>
+      <h2>From the loading bay to the customer’s door.</h2>
+      <p class="lead">Book a shipment, watch loading live, and follow the truck on a real map. Drivers just open a link on their phone.</p>
+    </header>
+    <div class="mod-body">
+      <ul class="feat">
+        <li><svg class="ic"><use href="#i-truck"/></svg><span><b>Book a shipment</b> from any order in two taps</span></li>
+        <li><svg class="ic"><use href="#i-clock"/></svg><span><b>Loading, Loaded, In transit, Delivered</b> tabs — and status changes on its own when picking ends</span></li>
+        <li><svg class="ic"><use href="#i-link"/></svg><span><b>Driver link</b> — opens on any phone, no app install</span></li>
+        <li><svg class="ic"><use href="#i-qr"/></svg><span><b>QR codes</b> on every shipment for quick scanning</span></li>
+        <li><svg class="ic"><use href="#i-map"/></svg><span><b>Real map tracking</b> with distance and trip progress</span></li>
+        <li><svg class="ic"><use href="#i-cancel"/></svg><span><b>Customer pickups</b> and easy <b>cancel shipment</b></span></li>
+      </ul>
+      <div class="map-card mock" id="mapCard">
+        <div class="mock-head"><span class="mono">SH-0931 · GJ-03-AX-4821</span><span class="status" id="truckStatus" aria-live="polite">Planned</span></div>
+        <div class="map-stage">
+          <svg class="map" id="routeSvg" viewBox="0 0 800 300" role="img" aria-label="Route map from Morbi factory to Mumbai warehouse with a truck moving along it">
+            <defs><pattern id="mapgrid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="currentColor" stroke-opacity=".08"/></pattern></defs>
+            <rect width="800" height="300" fill="url(#mapgrid)"/>
+            <path id="routeBase" d="M60 240 C 200 240, 220 80, 380 120 S 600 240, 740 70" fill="none" stroke-width="10" stroke-linecap="round"/>
+            <path id="routeDash" d="M60 240 C 200 240, 220 80, 380 120 S 600 240, 740 70" fill="none" stroke-width="2" stroke-dasharray="2 14" stroke-linecap="round"/>
+            <path id="routeDone" d="M60 240 C 200 240, 220 80, 380 120 S 600 240, 740 70" fill="none" stroke-width="10" stroke-linecap="round"/>
+            <g class="pin"><circle cx="60" cy="240" r="9"/><text x="60" y="270" text-anchor="middle">Morbi factory</text></g>
+            <g class="pin end"><circle cx="740" cy="70" r="9"/><text x="740" y="50" text-anchor="middle">Mumbai depot</text></g>
+            <g id="truck" class="truck" tabindex="0" role="img" aria-label="Truck. Hover to honk.">
+              <g class="truck-body">
+                <rect x="-22" y="-14" width="28" height="20" rx="3" class="tr-box"/>
+                <path d="M6 -8h10l7 8v6H6z" class="tr-cab"/>
+                <circle cx="-12" cy="8" r="4.5" class="tr-wheel"/><circle cx="14" cy="8" r="4.5" class="tr-wheel"/>
+              </g>
+            </g>
+          </svg>
+          <span class="honk" id="honk" aria-hidden="true">Beep beep!</span>
+        </div>
+        <div class="trip">
+          <div class="trip-row"><span>Distance</span><b id="tripKm">0 / 312 km</b></div>
+          <div class="trip-bar"><span id="tripBar"></span></div>
+          <div class="trip-badges" id="tripBadges">
+            <span data-st="0">Planned</span><span data-st="1">Loading</span><span data-st="2">Loaded</span><span data-st="3">In transit</span><span data-st="4">Delivered</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="good"><svg class="ic"><use href="#i-check"/></svg><span><b>Good to know:</b> the driver link works on any phone browser and expires when the trip ends.</span></p>
+
+    <div class="ship-tabs" role="list" aria-label="Sample shipments">
+      <article class="ship" role="listitem" tabindex="0">
+        <div class="ship-top"><svg class="ic"><use href="#i-truck"/></svg><div><b>SH-0931 · Loading in progress</b><small>CO-2417 · 142 / 225 boxes loaded</small></div><div class="mini"><span style="--w:63%"></span></div></div>
+        <div class="ship-tl"><ol><li class="done">Booked 9:10</li><li class="done">Picking done 11:40</li><li class="now">Loading 12:05</li><li>Dispatch</li></ol></div>
+      </article>
+      <article class="ship" role="listitem" tabindex="0">
+        <div class="ship-top"><svg class="ic"><use href="#i-map"/></svg><div><b>SH-0928 · In transit</b><small>Surat → Pune · 188 km of 270 km</small></div><div class="mini"><span style="--w:70%"></span></div></div>
+        <div class="ship-tl"><ol><li class="done">Loaded 07:20</li><li class="done">Left factory 08:00</li><li class="now">Toll plaza 11:15</li><li>ETA 15:30</li></ol></div>
+      </article>
+      <article class="ship" role="listitem" tabindex="0">
+        <div class="ship-top"><svg class="ic"><use href="#i-check"/></svg><div><b>SH-0924 · Delivered</b><small>Rajkot · Signed by Mr. Patel</small></div><div class="mini"><span style="--w:100%"></span></div></div>
+        <div class="ship-tl"><ol><li class="done">Loaded</li><li class="done">In transit</li><li class="done">Arrived 10:42</li><li class="done">Proof saved</li></ol></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 14. HOW IT WORKS ============ -->
+<section class="sec how" id="how" data-section="how">
+  <div class="container sec-head center">
+    <p class="eyebrow">How it works</p>
+    <h2>Live in four simple steps.</h2>
+    <p class="lead">Most factories place their first real order on day one.</p>
+  </div>
+  <div class="container">
+    <ol class="steps" id="steps">
+      <span class="vline" aria-hidden="true"><i id="vlineFill"></i></span>
+      <li class="hstep" tabindex="0">
+        <span class="hnum">1</span>
+        <div class="hbody"><h3>Register your business</h3><p>Create your company, add your team and choose who can see what.</p>
+          <div class="shot"><div class="shot-in"><div class="s-line w60"></div><div class="s-line w80"></div><div class="s-pill">Company created ✓</div></div></div></div>
+      </li>
+      <li class="hstep" tabindex="0">
+        <span class="hnum">2</span>
+        <div class="hbody"><h3>Add your designs and customers</h3><p>Import from a CSV or add them by hand. Photos can come straight from a phone.</p>
+          <div class="shot"><div class="shot-in"><div class="s-tiles"><i></i><i></i><i></i><i></i></div><div class="s-pill">48 designs imported</div></div></div></div>
+      </li>
+      <li class="hstep" tabindex="0">
+        <span class="hnum">3</span>
+        <div class="hbody"><h3>Create your first order</h3><p>Pick the customer, the design and the quantity. The pipeline starts by itself.</p>
+          <div class="shot"><div class="shot-in"><div class="s-line w80"></div><div class="s-line w40"></div><div class="s-pill">CO-0001 · Cutting started</div></div></div></div>
+      </li>
+      <li class="hstep" tabindex="0">
+        <span class="hnum">4</span>
+        <div class="hbody"><h3>Track it to delivery and invoice</h3><p>Loading, trip, delivery proof and a GST invoice — all in the same place.</p>
+          <div class="shot"><div class="shot-in"><div class="s-line w60"></div><div class="s-pill">Delivered · Invoice sent</div></div></div></div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 15. FAQ ============ -->
+<section class="sec faq" id="faq" data-section="faq">
+  <div class="container faq-grid">
+    <div class="faq-title">
+      <p class="eyebrow">FAQ</p>
+      <h2>Questions factory owners ask.</h2>
+      <p class="lead">Can’t find your answer? <a class="link" href="#contact">Talk to us</a>.</p>
+    </div>
+    <div class="acc" id="acc">
+      <div class="acc-item">
+        <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="a1" id="q1"><span>Do my drivers need to install an app?</span><svg class="ic plus"><use href="#i-plus"/></svg></button></h3>
+        <div class="acc-panel" id="a1" role="region" aria-labelledby="q1"><div><p>No. Drivers get a link on their phone. They tap it, see the trip and load, and scan the QR code. It works in any phone browser.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="a2" id="q2"><span>Can I bring my existing Excel data?</span><svg class="ic plus"><use href="#i-plus"/></svg></button></h3>
+        <div class="acc-panel" id="a2" role="region" aria-labelledby="q2"><div><p>Yes. Customers, designs, leads and raw-material stock can all be imported from a CSV file. We also help you with the first import.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="a3" id="q3"><span>Is it GST ready?</span><svg class="ic plus"><use href="#i-plus"/></svg></button></h3>
+        <div class="acc-panel" id="a3" role="region" aria-labelledby="q3"><div><p>Invoices, credit and debit notes and purchase bills carry GST, and the GST view shows what you owe and what you can claim.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="a4" id="q4"><span>Who can see my customers’ phone numbers?</span><svg class="ic plus"><use href="#i-plus"/></svg></button></h3>
+        <div class="acc-panel" id="a4" role="region" aria-labelledby="q4"><div><p>Only roles you allow. Everyone else sees a hidden number. Every view and change is recorded in the activity log.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="a5" id="q5"><span>We run more than one company. Is that supported?</span><svg class="ic plus"><use href="#i-plus"/></svg></button></h3>
+        <div class="acc-panel" id="a5" role="region" aria-labelledby="q5"><div><p>Yes. A platform admin can manage several companies, each with its own data, team and books.</p></div></div>
+      </div>
+      <div class="acc-item">
+        <h3><button class="acc-btn" type="button" aria-expanded="false" aria-controls="a6" id="q6"><span>How long does setup take?</span><svg class="ic plus"><use href="#i-plus"/></svg></button></h3>
+        <div class="acc-panel" id="a6" role="region" aria-labelledby="q6"><div><p>Most teams create their first order on day one. Training a supervisor usually takes less than an hour.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 16. FINAL CTA + CONTACT ============ -->
+<section class="cta" id="contact" data-section="contact">
+  <div class="cta-mosaic" id="ctaMosaic" aria-hidden="true"></div>
+  <div class="container cta-inner" id="ctaInner">
+    <div class="cta-copy">
+      <p class="eyebrow">Contact us</p>
+      <h2>Ready to run your factory the smart way?</h2>
+      <p class="lead">Tell us a little about your business. We will set up a free demo with your own designs and sample orders.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg ripple" href="#contactForm" data-cta="cta-start-free">Start free <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-light btn-lg ripple" href="#contactForm" data-cta="cta-book-demo">Book a demo</a>
+      </div>
+      <ul class="contact-list">
+        <li><svg class="ic ic-sm"><use href="#i-phone"/></svg> +91 00000 00000</li>
+        <li><svg class="ic ic-sm"><use href="#i-quote"/></svg> hello@ceramicos.example</li>
+      </ul>
+    </div>
+    <form class="form glass" id="contactForm" novalidate>
+      <label>Your name<input name="name" type="text" autocomplete="name" required placeholder="e.g. Rakesh Patel"></label>
+      <label>Phone<input name="phone" type="tel" autocomplete="tel" required placeholder="+91 98XXX XXXXX"></label>
+      <label>Company<input name="company" type="text" autocomplete="organization" placeholder="e.g. Patel Ceramics"></label>
+      <label>Message<textarea name="message" rows="3" placeholder="How many people work in your factory? What do you want to fix first?"></textarea></label>
+      <button class="btn btn-primary ripple" type="submit">Send message</button>
+      <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="#top"><img src="assets/icon.png" width="36" height="34" alt="" loading="lazy"><span class="brand-word">Ceramic<b>OS</b></span></a>
+      <p>The all-in-one business platform for ceramic and tile manufacturers.</p>
+    </div>
+    <nav aria-label="Modules"><h4>Modules</h4>
+      <a class="flink" href="#orders">Orders &amp; Production</a><a class="flink" href="#catalog">Catalog</a><a class="flink" href="#dashboard">Dashboard</a><a class="flink" href="#team">Team &amp; Security</a><a class="flink" href="#accounting">Accounting &amp; GST</a></nav>
+    <nav aria-label="More modules"><h4>&nbsp;</h4>
+      <a class="flink" href="#crm">CRM</a><a class="flink" href="#mobile">Mobile &amp; Drivers</a><a class="flink" href="#inventory">Inventory</a><a class="flink" href="#logistics">Logistics</a></nav>
+    <nav aria-label="Company"><h4>Company</h4>
+      <a class="flink" href="#about">About us</a><a class="flink" href="#how">How it works</a><a class="flink" href="#faq">FAQ</a><a class="flink" href="#contact">Contact us</a></nav>
+  </div>
+  <div class="container foot-bottom"><span>© 2026 CeramicOS. All rights reserved.</span><a class="flink" href="#top">Back to top ↑</a></div>
+</footer>
+
+</body>
+</html>
